@@ -1,0 +1,33 @@
+260
+EMERGENT EVOLUTION
+The position, I take it, is something like this.
+Given üniform translation at velocities from say
+3 to 30 (or even 300) kilometres per second, the
+Newtonian, or classical, transformation gives, by
+calculation, results which accord with observation.
+But given velocities from, say, 300,000 down to
+30,000 kilometres per second, that transformation
+formula does not give results which are accordant
+with observation. The problem, therefore, is to
+find a formula that does give accordant results.
+Now the steps by which the call for a new formula
+was rendered imperative and the way in which it
+was suggested as the outcome of electro-magnetic
+research form a most interesting chapter in the
+recent history of physical science. But its recital
+does not fall within my province. Is it not told
+in many books and papers by those who have the
+requisite knowledge—and, unfortunately, by some
+who have not? For us here the essential point is
+that, under certain special circumstances, the classical
+transformation does not work. For records dealing
+with uniform velocities approachingmore or less
+closely to that of light, (c) a more complex trans-
+formation (Lorentzian) is required. In place of
+the x-vt of the classical equation one must write
+x-vť
+I-
+Then all goes well under the restricted or special
+theory of relativity—ie. that which quite legiti-
+mately disregards, or abstracts from, fields of
+acceleration.

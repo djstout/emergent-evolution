@@ -1,0 +1,35 @@
+RELATIVITY
+261
+Does thismeanthat at some critical velocity there
+is a jump from the classical to the Lorentzian
+equation ? Surely not. Under this special mode
+of treatment, dealing, say, with optical records, the
+Lorentzian formula admits no exceptions. But for
+moderate velocities the
+V 1-a may for all practical
+purposes be expunged. Since its value then very
+closely approximates to I, it makes no appreciable
+difference in the result—say one part in 200,000,000
+even in the case in which the earth's orbital velocity
+of some 30 kilometres per second comes into the
+reckoning. Is it surprising that the old classical
+folk were unaware of its existence? Should one
+say in strictness or in fairness that Galileo or Newton
+have now been proved to be wrong?
+Whatever, then, may be its calculable value, great
+or small, negligible or not, the Lorentzian factor is
+there in the visual or the optical record, and is
+thence, on our view,projicient as an acquired property
+of that which makes the record. Revert to the illus-
+tration of the train and the platform. It follows
+from Lorentzian treatment that the length of a
+metre-rod, as measured in the train, is judged
+through the record on the platform to be less than
+a metre, but, for the trains of our daily and current
+experience, less by a very minute and quite negli-
+gible amount. Conceive, however, an ideal train
+travelling at 100,000 kilometres per second. Then
+apply, if you have this moderate amount of training,
+the Lorentzian transformation to the length of a
+metre in that train as judged from the platform; or
+the length of a metre on the platform as judged

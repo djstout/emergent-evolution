@@ -1,0 +1,36 @@
+RELATIVITY
+257
+one to the other with assurance. Those who have
+solved this little problem show that (to allow for
+relative motion), we must here take into considera¬
+tion velocity v (say in feet per second) during so
+many seconds as a value of t . In other words, one
+has to use a “ classical ” (Newtonian or Galilean)
+transformation thus expressed x1 = x — vt. This is
+discussed and justified in the classical text-books.
+It works well in all cases of moderate velocity, up to,
+and a good way beyond, that of the earth in its
+orbital sweep.
+On this elementary plane of more or less familiar
+experience, a long-ago recognised form of relativity
+comes in where there is cross-reference to different
+records as registered in different frames. Take the
+illustration with which Professor Einstein and others
+have made us at home. A stone is dropped from
+the window of a train in motion. It participates
+in the onward movement of the carriage, and there
+is no relative motion as between stone and train in
+that direction. The relative motion is entirely
+downwards with increasing velocity as the stone
+falls. And this will be recorded, visually or opti¬
+cally, in the train.
+But let there be also an optical record secured by
+someone on the platform which the train passes.
+Relatively to its frame, the “ stone-motion-record ”
+is quite different — namely a parabolic curve on a
+suitable plate on the platform. Its parabolic form
+betokens acceleration in fall. Similarly the fall of a
+stone on the platform is relatively to its frame wholly
+downwards, as records will there show. But the
+record thereof on a suitable photographic plate
+L.M.E. R

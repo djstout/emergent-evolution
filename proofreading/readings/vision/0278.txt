@@ -1,0 +1,34 @@
+262
+EMERGENT EVOLUTION
+from a record in that train ; and make a note of
+how much shorter it is judged to be. Work out
+just a few examples. Then you will appreciate
+Mr. Einstein's statement that, under such judgment,
+" the rigid rod is shorter when in motion than when
+at rest, and the more quickly it is moving, the
+shorter is the rod " (T.R. p. 35).
+But, in accordance with Lorentzian treatment, not
+only is an x-transformation required ; a t-trans-
+formation is also required. This follows quite
+prettily: But here it must suffice to say that just
+as spatial distance is judged to be diminished, so is
+time-interval judged to be greater. A time-interval
+of 5 minutes in the train is judged from the plat-
+form to be more than 5 minutes; and so much more
+in accordance with the speed of the ideal train. It
+follows that, subject to judgment from the record,
+" as a consequence of its motion the clock goes more
+slowly than when at rest" (p. 37).
+B. General Theory.
+In the special or restricted theory of relativity
+uniform motion in translation, as given in optical
+records registered within a different frame, is the
+subject-matter of discussion. Acceleration is left
+out of account, under abstraction quite legitimate.
+In the general theory of relativity acceleration, so
+conspicuous a feature in nature, is deliberately
+brought into the picture, and matters already
+complex enough are rendered very much more
+complex. I can only give a bare indication, simpli-
+fied by the omission of some important details, of
+the kind of change which comes over the physical

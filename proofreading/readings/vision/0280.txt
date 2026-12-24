@@ -1,0 +1,33 @@
+264
+EMERGENT EVOLUTION
+measuring rods " at various positions on the disc
+as judged from a non-rotating reference-frame out-
+side it? Clearly, a clock near the periphery of the
+disc will be judged to go slower than one near the
+centre—all others at intervening positions will be
+judged to go at different rates, each according to
+its station. Clearly, too, measuring rods, placed
+tangentially to concentric circles, will be judged to
+be shortened by an amount accordant with their
+several speeds in conformity to their distances from
+the centre; but those placed radially will appear
+unaffected. Hence, the classical of Euclidian
+geometry can have no status in respect to these
+judgments, and must, so far as they are concerned,
+go by the board.
+Well, then (asks the somewhat bewildered " plain
+man "), what is to be done ? Tell us, I beseech you,
+the gist of it. I think the gist of it is that just as
+classical treatment does not suffice where uniform
+velocities approaching that of light are in the record,
+but must be replaced by Lorentzian transformation ;
+so here, where acceleration is in the picture, this
+transformation is no longer good enough, and must
+be supplemented by new methods of treatment
+based on "Gaussian co-ordinates" or on " tensor
+transformation " which, perhaps, a few score of
+mathematicians can securely wield.
+§XLV. Relativity Subiect to Projicience.
+That the modern doctrine of relativity should
+unreservedly be accepted as a policy no one is
+likely to deny. Splendid results stand to its credit
