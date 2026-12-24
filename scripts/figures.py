@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Cut the figures from the scan: artwork/figure-ID.jpg, as baseline RGB JPEG (Kindle readers want baseline). The
-book's figures are the five diagrams of Book I, chapter i (pp. 51–55), points and instants on lines, unnumbered and
-without captions; the edition numbers them for its own use only. A drawing has its paper whitened and its lines
-darkened.
+"""Cut the figures from the scan: artwork/figure-N.jpg, as baseline RGB JPEG (Kindle readers want baseline). The
+book's four figures are line diagrams set beside the text, each lettered and captioned "Fig. N." in its own drawn
+hand: the pyramid of emergence (p. 11), revival in the organism (p. 134), the rainbow and its record (p. 175) and the
+truncated pyramid of colour-vision (p. 241). A drawing has its paper whitened and its lines darkened.
 
     python3 scripts/figures.py
 """
@@ -20,11 +20,10 @@ LONGEST = 1800          # pixels on the longer side, at most
 # figure -> (kind, [(PDF page, box in the scan's pixels), ...], quarter turns clockwise, boxes to whiten), each box
 # checked on the page; a box is trimmed to its ink
 FIGURES = {
-    "1": ("line", [(71, (164, 1660, 1557, 1768))], 0, []),
-    "2": ("line", [(72, (291, 1705, 1686, 2011))], 0, []),
-    "3": ("line", [(73, (157, 1237, 1550, 1508))], 0, []),
-    "4": ("line", [(74, (313, 1529, 1714, 1884))], 0, []),
-    "5": ("line", [(75, (155, 1217, 1549, 1500))], 0, []),
+    "1": ("line", [(27, (1090, 640, 2160, 1680))], 0, []),
+    "2": ("line", [(150, (300, 1275, 1400, 2080))], 0, []),
+    "3": ("line", [(191, (1040, 1150, 2180, 1940))], 0, []),
+    "4": ("line", [(257, (1060, 980, 2150, 2150))], 0, [(257, (1060, 980, 1180, 1900))]),   # the text beside it whitened
 }
 
 

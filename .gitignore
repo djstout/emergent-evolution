@@ -2,8 +2,8 @@
 __pycache__/
 *.pyc
 build/*.tmp.epub
-# Full-resolution page images of the two volumes (over GitHub's file limit), from the Internet Archive items
-# spacetimedeity0000alex and spacetimedeity0000giff (their _jp2.zip). Used for Vision readings, crops and italics.
+# Full-resolution page images (over GitHub's file limit), from the Internet Archive item emergentevolutio00morg_1
+# (its _jp2.zip). Used for Vision readings, crops, figures and italics.
 original/*page images.zip
 original/pages/
 
@@ -13,8 +13,8 @@ build/*.pdf
 # Scan crops handed to Antigravity as cover references
 build/cover-ref/
 
-# Further copies of each volume (hOCR, page numbers, page images) and the 1927 printing of Volume I, for
-# scripts/reconcile.py and the 1927 corrections. Fetched from their Internet Archive items; see docs/plan.md.
+# The two further copies (hOCR, page numbers, page images), for scripts/reconcile.py. Fetched from their Internet
+# Archive items; see docs/plan.md.
 original/witnesses/
 
 # Logs of the long reading runs

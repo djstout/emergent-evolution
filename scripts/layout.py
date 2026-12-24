@@ -53,135 +53,93 @@ OUT = ROOT / "proofreading" / "text.md"
 
 
 def measure(p):
-    """The page's body pitch, and from it: the pitch at or below which a line is in the smaller type; the pitch up to
-    which it is if the reading's size is small too, and that size; the space above the notes (wider than any pitch
-    within the text); and the space above small type at the foot of a page that marks it as notes even with no figure.
-    The book sets its body at a pitch of about 60 pixels throughout, its notes and quotations at about 50; the passages
-    of SMALL_TEXT are wholly in the smaller type, their notes smaller still."""
-    if p in SMALL_TEXT:
-        return {"small": 0, "tie": 0, "tie_size": 0, "note_gap": 62, "continued_gap": 90}
-    return {"small": 53, "tie": 57, "tie_size": 47, "note_gap": 67, "continued_gap": 88}
+    """The page's pitches: the body is set at a pitch of about 96 pixels, quotations and verse in a smaller type at
+    about 84-88. The book has no footnotes, so nothing at the foot of a page is taken for a note."""
+    return {"small": 89, "tie": 91, "tie_size": 60, "note_gap": 9999, "continued_gap": 9999}
 
-VERSE_INDENT = 110     # pixels in from the fitted left edge: verse, or a line set like it
-SHORT = 150            # pixels short of the right edge: a paragraph's last line
-INDENT = 35            # pixels in from the fitted left edge: a paragraph's first line (the indent is about 80)
-FIRST, LAST = 9, 1449  # the Preface to the last page of Book IV (Volume II's pages are PDF page + 1000)
-SKIP = set(range(13, 21)) | set(range(1011, 1020))   # the Contents of each volume (pp. ix–xvi, ii. vii–xv)
+VERSE_INDENT = 170     # pixels in from the fitted left edge: verse, or a line set like it
+SHORT = 230            # pixels short of the right edge: a paragraph's last line
+INDENT = 50            # pixels in from the fitted left edge: a paragraph's first line (the indent is about 90)
+FIRST, LAST = 9, 325   # the Preface to the end of the Appendix
+SKIP = {13, 14, 15, 16}   # the Contents and Works Quoted, set by hand in build_epub.py
+SMALL_TEXT = {}
+BODY_PAGES = {257}     # the Note to Lecture VIII is in the type of the text, its lines short beside Fig. 4
 
-# Passages set wholly in the smaller type, which are text, not quotations: the Postscript to the Preface and the three
-# Supplementary Notes. PDF page -> the first line of the page that is in it.
-SMALL_TEXT = {11: 20, 12: 0, 1198: 16, 1199: 0, 1200: 0, 1201: 0, 1202: 0, 1253: 3, 1254: 0, 1255: 0, 1356: 17,
-              1357: 0, 1358: 0}
+LECTURES = [(17, "I", "Emergence"), (51, "II", "Mental and Non-Mental"), (80, "III", "Relatedness"),
+            (106, "IV", "Reference"), (133, "V", "Memory"), (159, "VI", "Images"), (189, "VII", "Towards Reality"),
+            (226, "VIII", "Vision and Contact"), (259, "IX", "Relativity"), (290, "X", "Causation and Causality")]
 
 
-def chapter(n, title):
-    return f"## Chapter {n}: {title}"
+def lecture_structure():
+    """Each lecture: its title (dropped with the running heads, from the Contents), the summary of its sections set
+    under the title, and its sections, each headed "§ I. Emergents and Resultants." (the sections are numbered
+    through the book, I to L); a heading that runs to a second line takes it. Read from the text and checked on the
+    scan: (PDF page, first line, how many lines, what they become)."""
+    pages = text.load()
+    out = [(9, 0, 1, ["# Preface"]), (318, 0, 2, ["## Appendix: Evolutionary Naturalism"]),
+           # the four figures (figures.py), each with its caption and the labels the readings made of it left out
+           (27, 12, 1, []), (27, 14, 3, ["{figure 1}"]), (150, 9, 0, ["{figure 2}"]), (191, 8, 0, ["{figure 3}"]),
+           (257, 19, 1, ["{figure 4}"]),
+           (257, 48, 1, []), (257, 0, 0, ["#### Note"]),
+           # the two parts of § XLIV, headed α. and β., and the Lorentzian formula, a fraction on a line of its own
+           (275, 15, 1, ["#### α. Special Theory."]), (278, 19, 1, ["#### β. General Theory."]),
+           (276, 25, 1, ["{formula} (*x* − *vt*) / √(1 − *v*²/*c*²)"]),
+           # running heads the readings kept
+           (11, 0, 1, []), (12, 0, 1, []),
+           (12, 31, 2, ["{signature} C. Lloyd Morgan.", "{signature} Bristol, *February* 1923."]),
+           (319, 0, 2, []), (321, 0, 2, []), (323, 0, 2, []), (325, 0, 2, []), (321, 39, 1, []), (323, 38, 1, []),
+           # verse: Browning's Abt Vogler, each line with its turnover
+           (20, 8, 4, ["| And I know not if, save in this, such gift be allowed to man",
+                       "| That out of three sounds he frame, not a fourth sound, but a star."]),
+           ]                                     # L. M. E., the printer's mark
+    for p, n, title in LECTURES:
+        lines = pages[p].splitlines()
+        k = next(i for i, l in enumerate(lines) if l.startswith("§ "))
+        out.append((p, 0, k, [f"## Lecture {n}: {title}", "{summary} " + re.sub(r"(?<=[a-z])- (?=[a-z])", "", " ".join(lines[:k])).replace("- ", "-")]))
+    for p in range(17, 318):
+        lines = pages.get(p, "").splitlines()
+        for i, l in enumerate(lines):
+            if re.match(r"§ [IVXL]+\. [A-Z“]", l):
+                n = 2 if not re.search(r"[.”]$", l.strip()) else 1
+                head = " ".join(x.strip() for x in lines[i:i + n])
+                out.append((p, i, n, ["### " + head]))
+    return out
 
 
-# The book's structure, each line checked on the scan: (PDF page, first line, how many lines, what they become).
-# Headings are set in the text's own wording, in title case (the book sets them in capitals and small capitals); a
-# note mark stays a figure. A heading the readings dropped with the running heads (a section that begins at the top of
-# a page; the Introduction's title) is set before the page's first line (0 lines replaced). The Book titles stood on
-# half-titles, which are not read.
-STRUCTURE = [
-    (9, 0, 1, ["# Preface"]),
-    (11, 0, 2, []),                                                     # running head: PREFACE vii
-    (11, 17, 3, ["{signature} S. Alexander.", "{signature} Manchester, *February* 1920."]),
-    (11, 20, 1, ["## Postscript (to Book II. chapter iii.)"]),
-    (21, 0, 0, ["# Introduction"]),
-    (55, 0, 2, ["# Book I: Space-Time", chapter("I", "Physical Space-Time")]),
-    # the five diagrams of pp. 51–55 (figures.py), unnumbered and without captions; the labels the readings made of them
-    (71, 23, 1, ["{figure 1}"]), (72, 24, 4, ["{figure 2}"]), (73, 15, 3, ["{figure 3}"]), (74, 20, 6, ["{figure 4}"]),
-    (75, 15, 3, ["{figure 5}"]),
-    (85, 0, 2, [chapter("II", "Perspectives and Sections of Physical Space-Time")]),
-    (113, 0, 2, [chapter("III", "Mental Space and Time")]),
-    (133, 0, 2, [chapter("IV", "Mental Space-Time")]),
-    (164, 0, 3, [chapter("V", "Mathematical Space and Time")]),         # and the first line read twice
-    (185, 0, 2, [chapter("VI", "Relations in Space and Time")]),
-    (203, 0, 2, ["# Book II: The Categories", chapter("I", "Nature of the Categories")]),
-    (214, 0, 2, [chapter("II", "Identity, Diversity, and Existence")]),
-    (228, 0, 2, [chapter("III", "Universal, Particular, and Individual")]),
-    (258, 0, 2, [chapter("IV", "Relation")]),
-    (282, 0, 2, [chapter("V", "Order")]),
-    (289, 0, 3, [chapter("VI", "Substance, Causality, Reciprocity"), "### A. Substance1"]),
-    (299, 0, 0, ["### B. Causality"]),
-    (320, 0, 1, ["### C. Reciprocity"]),
-    (325, 0, 2, [chapter("VII", "Quantity and Intensity")]),
-    (332, 0, 2, [chapter("VIII", "Whole and Parts; and Number")]),
-    (340, 0, 3, [chapter("IX", "Motion; and the Categories in General")]),   # and the first line read twice
-    (356, 0, 2, [chapter("X", "The One and the Many")]),
-    (367, 29, 2, []),                                                   # END OF VOL. I; the printer's imprint
-    (1023, 0, 3, ["# Book III: The Order and Problems of Empirical Existence", chapter("I", "The Clue to Quality"),
-                  "### A. Mind and its Neural Basis"]),
-    (1051, 0, 0, ["### B. The Apprehension of other Minds"]),
-    (1058, 0, 3, [chapter("II", "The Order of Empirical Qualities"), "### A. A Formula for Space-Time"]),
-    (1065, 0, 0, ["### B. The Order of Qualities"]),
-    (1094, 0, 2, [chapter("III", "The Empirical Problems")]),
-    (1101, 0, 3, [chapter("IV", "Mind and Knowing"), "### A. The Cognitive Relation"]),
-    (1127, 0, 0, ["### B. Mind and Body"]),
-    (1136, 0, 2, [chapter("V", "Mind and its Acts")]),
-    (1163, 0, 2, [chapter("VI", "The Ways of Apprehending Categories and Qualities")]),
-    (1198, 16, 2, ["## Supplementary Note: On Localisation"]),
-    (1203, 0, 2, [chapter("VII", "Appearances")]),
-    (1229, 0, 2, [chapter("VIII", "Illusion and Ideas")]),
-    (1253, 3, 2, ["## Supplementary Note: On the Possibility of Many Spaces or Times"]),
-    (1256, 0, 3, [chapter("IX", "Value"), "### A. Tertiary Qualities in General"]),
-    (1267, 0, 1, ["### B. Truth and Error"]),
-    (1292, 0, 1, []),                                                   # a pencil mark in the margin
-    (1293, 0, 1, ["### C. Goodness and Evil"]),
-    (1307, 0, 0, ["### D. Beauty and Ugliness"]),
-    (1317, 0, 1, ["### E. The Relations of the Tertiary Qualities"]),
-    (1322, 0, 0, ["### F. Value in General"]),
-    (1335, 0, 2, [chapter("X", "Freedom")]),
-    (1356, 17, 2, ["## Supplementary Note: Have all the Forms of Existence existed always?"]),
-    (1361, 0, 2, ["# Book IV: Deity", chapter("I", "Deity and God")]),
-    (1393, 0, 2, [chapter("II", "Deity and the Religious Sentiment")]),
-    (1422, 0, 2, [chapter("III", "Deity and Value")]),
-]
-# The first word of a chapter, set in capitals and small capitals (which the readings make of what they can), and the
-# large initial the readings took apart: (PDF page, as read) -> as printed, at the beginning of a line
-LINE_STARTS = {
-    (55, "I т is"): "It is", (85, "THe physical"): "The physical", (133, "Ler us"): "Let us",
-    (164, "PHYSICAL Space and"): "Physical Space and", (185, "Tuat was"): "That was", (258, "ALL existents"): "All existents",
-    (289, "ALL existents"): "All existents", (325, "THe category"): "The category", (340, "THe last in"): "The last in",
-    (1094, "Quatities are"): "Qualities are", (1356, "A DIFFICULTY remains"): "A difficulty remains",
-    (1393, "Tue metaphysical"): "The metaphysical", (1422, "RELIGION as"): "Religion as",
-    (112, "• Report"): "‘Report",                    # a note carried on, its opening quotation mark read as •
-    (1385, "• I may pause"): "I may pause",          # a speck before the line
-}
-HAND_LINES = {}
-NOTES_AT = {112: "‘Report", 329: "Ebbinghaus, Psychologie", 1147: "as that of the quality", 1154: "ence is to", 1242: "later to come together", 346: "1 The subject is", 1193: "knowledge as well"}
+STRUCTURE = []          # filled in main(), from lecture_structure()
+
+# a numbered point set in: (i), (a), (1), a., A., C, (with the letters of the diagrams' levels)
+ITEM = re.compile(r"(\((?:[ivx]+|\d+|[a-d])\)|[a-dA-D]\.|[A-D],)\s")
+VERSE_PAGES = {107}      # pages whose set-in lines are verse, not points
+
+# The first word of a lecture, set in capitals and small capitals, and the large initial the readings took apart:
+# (PDF page, as read) -> as printed, at the beginning of a line
+LINE_STARTS = {(133, "I т was"): "It was"}
+HAND_LINES = {257: [(25, 47)], 258: [(8, 11)]}     # the two tables of the Note, from hand.md
+NOTES_AT = {}
 NOTE_RUN_ON = []
 STANZA_BEFORE = []
 VERSE_SET_IN = []
 VERSE_AT = {}
-BESIDE_FIGURE = {}
-CARRY_ON = [(23, "“serious distress"), (1443, "(possessed by")]
+BESIDE_FIGURE = {27: (2, 13), 150: (9, 17), 191: (8, 16), 257: (5, 20)}   # text set beside a figure
+CARRY_ON = []
 NEW_PARAGRAPH = []
 PROSE_LINES = []
-# the printer's marks at the foot of a page: the gathering's letter (B, 2C), with VOL. I or VOL. II on its first leaf;
-# a chapter's first page also has its page number there
-GATHERING_MARK = re.compile(r"(?:VOL[.,]\s*I{1,2}\b.{0,12}|[A-Z]{1,2}\s?2?|2\s?[A-Z]|\d{1,3}(?:\s+[A-Z])?)")
+# the printer's marks at the foot of a page: the gathering's letter (B, C), and on its first leaf L.M.E. (the book's
+# initials) with it
+GATHERING_MARK = re.compile(r"(?:L\.?\s?M\.?\s?E\.?(?:\s+[A-Z])?|[A-Z]{1,2}\s?2?|2\s?[A-Z]|\d{1,3}(?:\s+[A-Z])?)")
 MARK = r"(?:[*°®•†‡§¶]|\d{1,2})"
-# note lines whose superior figure the readings took for a quotation mark or dropped: (page, as read) -> as printed
-NOTE_MARKS = {(1396, "* Compare"): "2 Compare"}
-# The marginal notes (proofreading/margin-notes.md, by scripts/margin_notes.py, each checked against the Contents or on
-# the scan), each set at the line it begins beside
-MARGIN = ROOT / "proofreading" / "margin-notes.md"
+NOTE_MARKS = {}
+MARGIN = ROOT / "proofreading" / "margin-notes.md"   # none in this book
 NOTE_OPEN, NOTE_CLOSE = "⟦", "⟧"
-# Notes whose line the boxes do not find (a line's box misplaced, or two printed lines read as one): (PDF page, the
-# note's beginning) -> the beginning of the line it stands beside. Each checked on the scan.
-MARGIN_AT = {
-    (196, "Mathematics deals"): "The same point may",
-    (253, "The ‘concrete’"): "A profounder reason",
-    (1381, "God as actual"): "We are now led",
-    (1422, "The approach to deity"): "Religion as a sentiment",
-}
+MARGIN_AT = {}
 
 
 def margin_notes():
     """{PDF page: [(top of the note in the hOCR's pixels, text)]}."""
     out = {}
+    if not MARGIN.exists():
+        return out
     for line in MARGIN.read_text(encoding="utf-8").splitlines():
         m = re.match(r"\| (\d+) \| \d+ \| (\d+) \| (.+) \|$", line)
         if m:
@@ -414,7 +372,7 @@ def classify(p, lines, g, taken):
         flags[j] = True
     out, prev_line, prev_short = {}, "", False
     for j, (i, l, x) in enumerate(rows):
-        kind = "note" if j >= notes_from else "verse" if j in verse else "small" if flags[j] else "body"
+        kind = "note" if j >= notes_from else "verse" if j in verse else "small" if flags[j] and p not in BODY_PAGES else "body"
         ind = (x[0] - edge(x[1])) if x and j not in beside else 0
         short = bool(x) and right - x[2] > SHORT
         ends = short and re.search(r"[.?!:’”)\]]\W*$", l) is not None
@@ -525,12 +483,21 @@ def split_notes(t):
         t = f"[{n}] " + t[nxt.end():]
 
 
+def last_block(out):
+    """The index of the last block written, past the page markers."""
+    for i in range(len(out) - 1, -1, -1):
+        if out[i].strip() and "<!--" not in out[i]:
+            return i
+    return None
+
+
 def main():
     pages = text.load()
     g = geometry(pages)
     words = unbroken_words(pages)
     hand = hand_pages()
     structure = {}
+    STRUCTURE[:] = lecture_structure()
     for p, first, n, blocks in STRUCTURE:
         structure.setdefault(p, []).append((first, n, blocks))
     out = []
@@ -636,6 +603,28 @@ def main():
                     flush()
                     cur = ["note", "[+] " + l]
                 continue
+            if kind == "verse" and p not in VERSE_PAGES:
+                # the book sets its numbered points, (i), (a), (1), set in with a hanging indent: each is an item,
+                # its turnover lines joined to it
+                t = l.strip()
+                if cur and cur[0] in ("body", "small") and ITEM.match(cur[1]) and not ITEM.match(t):
+                    # the point's first line stands at the left edge, so it was read as a paragraph's
+                    t, cur = join_lines(cur[1], t, words), None
+                    out.append("{item} " + t)
+                    first_on_page, ended = False, True
+                    continue
+                li = last_block(out)
+                last = out[li] if li is not None else ""
+                if ITEM.match(t) or not last.startswith("{item} ") or cur:
+                    flush()
+                    out.append("{item} " + t)
+                elif re.match(r"[“‘(]?[a-z]", t) or not re.search(r"[,;.:]$", last):
+                    out[li] = "{item} " + join_lines(last[7:], t, words)
+                else:
+                    out.append("{item} " + t)
+                first_on_page = False
+                ended = True
+                continue
             if kind == "verse":
                 flush()
                 if re.match(r"[a-z]", l) and out and out[-1].startswith("| "):      # a turnover
@@ -646,6 +635,11 @@ def main():
                     em = "\u2003" if any(p == q and l.strip().startswith(w) for q, w in VERSE_SET_IN) else ""
                     out.append("| " + em + l.strip())
                 first_on_page = False
+                continue
+            li = last_block(out)
+            if not cur and li is not None and out[li].startswith("{item} ") and re.match(r"[a-z]", l):
+                out[li] = "{item} " + join_lines(out[li][7:], l, words)     # a point's last word, set apart
+                first_on_page, ended = False, True
                 continue
             # a line beginning in lower case carries on its paragraph, whatever its box says
             starts = (ind > INDENT or ended or any(p == q and l.startswith(w) for q, w in NEW_PARAGRAPH)) and \

@@ -60,10 +60,33 @@ def roman(t):
 CYRILLIC = str.maketrans("АВЕКМНОРСТХаеорсхумı", "ABEKMHOPCTXaeopcxymi")   # and the dotless ı the readings sometimes give
 
 
+# The reference letters of "Works Quoted" (S.T.D. for Space Time and Deity), which the book sets close and the
+# readings spaced (S. T. D.); and i.e., e.g., set close in the book.
+LETTERS = ["S.T.D.", "Sp.T.", "M.M.", "C.E.", "I.M.", "M.E.", "P.H.K.", "P.P.R.", "C.P.K.", "P.C.", "L.E.", "H.T.",
+           "T.R.", "R.R.", "L.M.", "T.H.N.", "H.E.", "M.T.", "S.R.", "P.L.M.", "E.H.U.", "P.S.L.", "S.L.", "S.H.",
+           "P.M.", "P.E.", "A.M.", "P.L.", "M.L.", "E.N.", "I.N.S.", "B.B.", "C.N.", "I.P.", "P.A.S.",
+           "S.T.", "N.S."]          # and space-time (S.T.), a journal's New Series (N.S.)
+SPACED = re.compile(r"(?<![A-Z]\. )(?<![A-Za-z.])(" + "|".join(
+    sorted((re.escape(a).replace(r"\.", r"\.\s?") for a in LETTERS), key=len, reverse=True)) + r")(?![A-Za-z])")
+
+
+def references(t):
+    t = SPACED.sub(lambda m: re.sub(r"\s", "", m.group(1)), t)
+    t = re.sub(r"\bi\. ?e\.", "i.e.", t)
+    t = re.sub(r"\be\. ?g\.", "e.g.", t)
+    t = t.replace("M ‘Dougall", "M‘Dougall").replace("§ §", "§§").replace("P.H.K.§", "P.H.K. §")
+    # the book sets the numbers of its sections in small capitals when it refers to them: written here in capitals,
+    # as the headings have them (the readings give m for iii: xxxm, vm)
+    roman = lambda r: r.replace("m", "iii").upper()      # noqa: E731
+    t = re.sub(r"(§§? )([ivxlm]+)(?=[.,)])", lambda m: m.group(1) + roman(m.group(2)), t)
+    t = re.sub(r"(§§ [IVXL]+\.-)([ivxl]+)(?=\.)", lambda m: m.group(1) + m.group(2).upper(), t)
+    return t
+
+
 def load():
     pages = {int(n): x for n, x in re.findall(r"<!-- Page (\d+) -->\n\n(.*?)\n\n---\n",
                                                RECONCILED.read_text(encoding="utf-8"), re.S)}
-    pages = {p: apostrophes(numbers(x.translate(CYRILLIC))) for p, x in pages.items()}
+    pages = {p: references(apostrophes(numbers(x.translate(CYRILLIC)))) for p, x in pages.items()}
     for p, old, new in PROOFREADING + CORRECTIONS_1927:
         n = pages.get(p, "").count(old)
         if n != 1:

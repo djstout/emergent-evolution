@@ -187,6 +187,31 @@ def journals(text):
 # pages whose text the layout moved (none here)
 MOVED = {}
 
+# italics the slant cannot place, set by hand after checking the scan: (old, new), each found once
+BY_HAND = [
+    ("say from d to j; where d may", "say from *d* to j; where *d* may"),   # the Note: d italic, j upright, as printed
+    # the letters of the diagrams and the variables of the relativity lectures, italic in the book
+    ("Let a and b be two", "Let *a* and *b* be two"),
+    ("on a and b respectively", "on *a* and *b* respectively"),
+    ("let x and y so influence a and b", "let *x* and *y* so influence *a* and *b*"),
+    ("let x or y (not both) subsequently influence a or b. Then the changes in a (or in b) will induce secondary "
+     "changes in b (or in a)", "let *x* or *y* (not both) subsequently influence *a* or *b*. Then the changes in *a* "
+     "(or in *b*) will induce secondary changes in *b* (or in *a*)"),
+    ("Given a and b as ad hoc", "Given *a* and *b* as *ad hoc*"),
+    ("“I want x” to “you want x.”", "“I want *x*” to “you want *x*.”"),
+    ("co-ordinates (x, y, z),", "co-ordinates (*x*, *y*, *z*),"),
+    ("say x. This means", "say *x*. This means"),
+    ("along y or z,", "along *y* or *z*,"),
+    ("then, y of the one and y¹ of the other, z and z¹ remain", "then, *y* of the one and *y*¹ of the other, *z* and *z*¹ remain"),
+    ("with x and x¹.", "with *x* and *x*¹."),
+    ("length x¹ into relation to x that", "length *x*¹ into relation to *x* that"),
+    ("velocity v (say", "velocity *v* (say"),
+    ("value of t. In", "value of *t*. In"),
+    ("expressed x¹ = x − vt.", "expressed *x*¹ = *x* − *vt*."),
+    ("the x − vt of the classical", "the *x* − *vt* of the classical"),
+    ("an x-transformation required; a t-transformation", "an *x*-transformation required; a *t*-transformation"),
+]
+
 
 def main():
     marks = read_marks()
@@ -293,6 +318,12 @@ def main():
     text = re.sub(r"\*(op\. cit|loc\. cit)\*\.", r"*\1.*", text)      # the stop of op. cit. is italic too
     # a point-instant: its point italic, its instant upright (aA, a₁A)
     text = re.sub(r"(?<![\w*])\*([a-z][₀-₉]?)([A-Z][₀-₉]?)\*(?![\w*])", r"*\1*\2", text)
+    for old, new in BY_HAND:
+        # the slant may have set some of the letters already: match the phrase with or without its asterisks
+        pat = r"\*?" + r"\*?".join(re.escape(c) for c in old) + r"\*?"
+        assert len(re.findall(pat, text)) == 1, old
+        text = re.sub(pat, lambda m: new, text)
+    text = re.sub(r"\*([a-z])\*\.\*([a-z])\*\.", r"*\1.\2.*", text)     # e.g., i.e.: one italic run
     OUT.write_text(text, encoding="utf-8")
     LIST.write_text("# Italics found on the scan\n\nBy scripts/find_italics.py from the slant of each word. Mark a wrong "
                     "row `drop`, add a missed phrase as `keep`.\n\n| PDF | phrase | found | mark |\n|---|---|---|---|\n"
